@@ -1,6 +1,6 @@
 ---
 title: Azure Reservation Exchange PoC
-description: Exchange Azure reservations from a CSV with per-record approval and transcript logging.
+description: Exchange Azure reservations from a CSV with batch approval and transcript logging.
 ---
 
 ## Overview
@@ -14,13 +14,14 @@ region, and applicable resource-specific purchase settings.
 > [!CAUTION]
 > Live mode performs real reservation exchanges, not in-place renames.
 > Azure determines eligibility, replacement pricing, and new term dates.
-> Review every quote before approving. Completed exchanges are not rolled back
-> if a later record fails.
+> Approval authorizes all selected exchanges before quotes are calculated.
+> Quotes are displayed and submitted without further approval. Completed
+> exchanges are not rolled back if a later record fails.
 
 ## Prerequisites
 
 * PowerShell 7 or later (`pwsh`)
-* An interactive terminal for per-record approval
+* An interactive terminal for batch approval
 * For live mode, the `Az.Accounts` and `Az.Reservations` PowerShell modules
 * For live mode, an Azure account with permission to exchange the source
   reservations and purchase replacements
@@ -44,8 +45,8 @@ From the repository directory in PowerShell 7, run:
 
 Mock mode simulates Azure calls, displays synthetic settings and results,
 and still prompts for approval and writes a transcript. Enter exactly
-`EXCHANGE` (case-sensitive) to simulate an exchange. Any other response skips
-that record and continues.
+`EXCHANGE` (case-sensitive) once to simulate the entire selected batch.
+Any other response cancels the batch without processing any records.
 
 > [!IMPORTANT]
 > [RIExchange.sample.csv](./RIExchange.sample.csv) contains 1,000 synthetic
@@ -75,12 +76,16 @@ Start with one verified record:
 .\RIExcahnger.ps1 -FileName .\reservations.csv -NumberOfRecords 1 -LogFile .\exchange.log
 ```
 
-For each selected record, the script:
+After validating the selected CSV records, the script requests approval once
+for the entire batch. Enter exactly `EXCHANGE` to proceed. Any other response
+cancels the batch before authentication or Azure calls.
+
+For each approved record, the script:
 
 1. Retrieves the existing reservation and validates the required purchase settings.
 2. Displays the replacement settings and calculates an exchange quote.
-3. Displays the quote and requests approval.
-4. Submits the exchange only when you enter exactly `EXCHANGE`.
+3. Displays the quote and validates its status and session ID.
+4. Submits the exchange without another approval prompt.
 5. Displays the result before continuing to the next record.
 
 Omitting `-Mock` runs live Azure commands. There is no unattended approval option.
@@ -117,7 +122,7 @@ settings, quotes, results, errors, and a final batch summary. By default, its na
 is `RIExchange-yyyyMMdd-HHmmss-fff.log` beside the script. Existing logs are
 appended to. The log path must not be the input CSV path.
 
-Declining approval skips only that record. An error stops the batch, and no
+Declining approval skips the entire batch. An error stops the batch, and no
 exchange is automatically retried.
 
 > [!WARNING]

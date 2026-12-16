@@ -8,7 +8,8 @@
     Exchange Azure reservations listed by ID in a CSV file.
 .DESCRIPTION
     Validates the CSV, numbers data records from 1, and processes each exchange
-    sequentially. Displays each quote and requires EXCHANGE approval for each row.
+    sequentially. Requires EXCHANGE approval once for the selected batch before
+    processing. Displays each quote without further approval prompts.
     Retrieves settings with Get-AzReservation and preserves the purchase settings,
     changing only DisplayName by appending -MACC2027.
     Timestamped activity, quotes, results, and errors are recorded in a transcript.
@@ -31,7 +32,7 @@
     Defaults to false, which runs the actual Azure commands.
 .EXAMPLE
     .\RIExcahnger.ps1 -FileName .\reservations.csv -StartFromRowId 101 -NumberOfRecords 10
-    Processes up to 10 data records starting at record 101, prompting for each exchange.
+    Processes up to 10 data records starting at record 101, prompting once for the batch.
 .EXAMPLE
     .\RIExcahnger.ps1 -FileName .\reservations.csv -LogFile .\exchange.log
     Processes all rows and records the session in exchange.log.
@@ -49,7 +50,7 @@
     applicable resource-specific purchase settings are copied from Azure.
     This performs an exchange, not an in-place rename; Azure determines the
     replacement's pricing, eligibility, and new term dates.
-    Declining approval skips that row and continues. Before restarting a batch,
+    Declining approval skips the entire batch. Before restarting a batch,
     review the log AND Azure state, especially after submission errors. RowId
     selection is not a checkpoint and does not prevent duplicate submissions.
 #>
@@ -174,6 +175,20 @@ if ($MyInvocation.InvocationName -ne '.') {
         $CurrentRowId = '-'
         Write-ExchangeTrace "Loaded $($Rows.Count) records; selected $($SelectedRows.Count) records."
         if ($SelectedRows.Count -gt 0) {
+            Write-ExchangeTrace "Batch contains $($SelectedRows.Count) reservations, RowId=$($SelectedRows[0].RowId) through RowId=$($SelectedRows[-1].RowId). Approval covers all selected exchanges; quotes will be displayed and submitted without further approval."
+            $ApprovalPrompt = 'Type EXCHANGE to execute the entire selected batch'
+            if ($Mock) {
+                $ApprovalPrompt = '[MOCK] Type EXCHANGE to simulate the entire selected batch'
+            }
+            $Approval = Read-Host $ApprovalPrompt
+            if ($Approval -cne 'EXCHANGE') {
+                $Skipped = $SelectedRows.Count
+                Write-ExchangeTrace 'Batch cancelled by user. No exchanges submitted.'
+                $SelectedRows = @()
+            }
+        }
+
+        if ($SelectedRows.Count -gt 0) {
             if ($Mock) {
                 Write-ExchangeTrace 'Simulating Connect-AzAccount. No Azure commands will run; quotes and results are synthetic.'
             }
@@ -185,7 +200,7 @@ if ($MyInvocation.InvocationName -ne '.') {
             }
         }
         else {
-            Write-ExchangeTrace 'No matching rows. No Azure calls will be made.'
+            Write-ExchangeTrace 'No rows to process. No Azure calls will be made.'
         }
 
         foreach ($Row in $SelectedRows) {
@@ -312,17 +327,7 @@ if ($MyInvocation.InvocationName -ne '.') {
                 throw 'No exchange session ID was returned.'
             }
 
-            Write-ExchangeTrace -RowId $CurrentRowId -Message "Calculation succeeded. Session ID: $($Quote.SessionId). Review the full quote above, including financial amounts."
-            $ApprovalPrompt = "RowId=$CurrentRowId - Type EXCHANGE to execute this reservation exchange"
-            if ($Mock) {
-                $ApprovalPrompt = "[MOCK] RowId=$CurrentRowId - Type EXCHANGE to simulate this reservation exchange"
-            }
-            $Approval = Read-Host $ApprovalPrompt
-            if ($Approval -cne 'EXCHANGE') {
-                $Skipped++
-                Write-ExchangeTrace -RowId $CurrentRowId -Message 'Exchange cancelled by user. No changes submitted for this row; continuing.'
-                continue
-            }
+            Write-ExchangeTrace -RowId $CurrentRowId -Message "Calculation succeeded. Session ID: $($Quote.SessionId). Proceeding under batch approval."
 
             Write-ExchangeTrace -RowId $CurrentRowId -Message "Submitting exchange. Session ID: $($Quote.SessionId)."
             if ($Mock) {

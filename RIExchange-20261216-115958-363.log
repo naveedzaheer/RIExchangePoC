@@ -1,0 +1,33 @@
+**********************
+PowerShell transcript start
+Start time: 20261216115958
+Username: NORTHAMERICA\nzaheer
+RunAs User: NORTHAMERICA\nzaheer
+Configuration Name: 
+Machine: NZMS-LENOV2024 (Microsoft Windows NT 10.0.26300.0)
+Host Application: C:\Program Files\PowerShell\7\pwsh.dll -NoProfile -ExecutionPolicy Bypass -Command Import-Module 'c:\Users\nzaheer\.vscode\extensions\ms-vscode.powershell-2025.4.0\modules\PowerShellEditorServices\PowerShellEditorServices.psd1'; Start-EditorServices -HostName 'Visual Studio Code Host' -HostProfileId 'Microsoft.VSCode' -HostVersion '2025.4.0' -BundledModulesPath 'c:\Users\nzaheer\.vscode\extensions\ms-vscode.powershell-2025.4.0\modules' -EnableConsoleRepl -StartupBanner "PowerShell Extension v2025.4.0
+Copyright (c) Microsoft Corporation.
+
+https://aka.ms/vscode-powershell
+Type 'help' to get help.
+" -LogLevel 'Warning' -LogPath 'c:\Users\nzaheer\AppData\Roaming\Code\logs\20261216T114954\window1\exthost\ms-vscode.powershell' -SessionDetailsPath 'c:\Users\nzaheer\AppData\Roaming\Code\User\globalStorage\ms-vscode.powershell\sessions\PSES-VSCode-40476-392253.json' -FeatureFlags @() 
+Process ID: 16296
+PSVersion: 7.6.11
+PSEdition: Core
+GitCommitId: 7.6.11
+OS: Microsoft Windows 10.0.26300
+Platform: Win32NT
+PSCompatibleVersions: 1.0, 2.0, 3.0, 4.0, 5.0, 5.1, 6.0, 7.0
+PSRemotingProtocolVersion: 2.4
+SerializationVersion: 1.1.0.1
+WSManStackVersion: 3.0
+**********************
+[2026-12-16T11:59:58.4482878-06:00] [RowId=-] [MOCK] Starting batch. Mock=True; CSV='C:\NZ\github\RIExchangePoC\RIExchange.sample.csv'; StartFromRowId=1; NumberOfRecords=10; Log='C:\NZ\github\RIExchangePoC\RIExchange-20261216-115958-363.log'.
+[2026-12-16T11:59:58.5107363-06:00] [RowId=-] [MOCK] Loaded 1000 records; selected 10 records.
+[2026-12-16T11:59:58.5120005-06:00] [RowId=-] [MOCK] Batch contains 10 reservations, RowId=1 through RowId=10. Approval covers all selected exchanges; quotes will be displayed and submitted without further approval.
+PS>TerminatingError(): "The pipeline has been stopped."
+[2026-12-16T12:00:10.8222238-06:00] [RowId=-] [MOCK] Batch ended. Attempted=0; Succeeded=0; Skipped=10; Failed=False.
+**********************
+PowerShell transcript end
+End time: 20261216120010
+**********************
